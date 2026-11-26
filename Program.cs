@@ -2,6 +2,7 @@
 using EmployeeLearningApi.Data;
 using EmployeeLearningApi.Repositories;
 using EmployeeLearningApi.Services;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 // var builder = WebApplication.CreateBuilder(args);
@@ -33,6 +34,13 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 
+
+builder.Services
+    .AddIdentityApiEndpoints<IdentityUser>()
+    .AddEntityFrameworkStores<AppDbContext>();
+
+builder.Services.AddAuthorization();
+
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(
         builder.Configuration.GetConnectionString(
@@ -42,8 +50,15 @@ builder.Services.AddScoped<
     IEmployeeRepository,
     EmployeeRepository>();
 
-builder.Services.AddScoped<EmployeeService>();
+builder.Services.AddScoped<IEmployeeService, EmployeeService>();
 var app = builder.Build();
+
+
+app.UseAuthentication();
+
+app.UseAuthorization();
+
+app.MapGroup("/auth").MapIdentityApi<IdentityUser>();
 
 app.MapControllers();
 
