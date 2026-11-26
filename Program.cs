@@ -1,4 +1,7 @@
+
 using EmployeeLearningApi.Data;
+using EmployeeLearningApi.Repositories;
+using EmployeeLearningApi.Services;
 using Microsoft.EntityFrameworkCore;
 
 // var builder = WebApplication.CreateBuilder(args);
@@ -35,6 +38,11 @@ builder.Services.AddDbContext<AppDbContext>(options =>
         builder.Configuration.GetConnectionString(
             "DefaultConnection")));
 
+builder.Services.AddScoped<
+    IEmployeeRepository,
+    EmployeeRepository>();
+
+builder.Services.AddScoped<EmployeeService>();
 var app = builder.Build();
 
 app.MapControllers();
